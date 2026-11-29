@@ -53,6 +53,9 @@ data "archive_file" "duckdb_layer" {
 # IAM role for Lambda
 resource "aws_iam_role" "lambda" {
   name = "${var.project}-lambda"
+  # civic-deployer may only change a role that carries this boundary. It is
+  # owned by yimby.watchdog/infra/iam.tf.
+  permissions_boundary = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/civic-workload-boundary"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"

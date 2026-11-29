@@ -6,12 +6,15 @@ data "archive_file" "lambda_zip" {
 
 resource "aws_iam_role" "lambda" {
   name = "${var.project}-lambda"
+  # civic-deployer may only change a role that carries this boundary. It is
+  # owned by yimby.watchdog/infra/iam.tf.
+  permissions_boundary = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/civic-workload-boundary"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
-      Action = "sts:AssumeRole"
-      Effect = "Allow"
+      Action    = "sts:AssumeRole"
+      Effect    = "Allow"
       Principal = { Service = "lambda.amazonaws.com" }
     }]
   })
@@ -70,10 +73,10 @@ resource "aws_lambda_function" "api" {
 
   environment {
     variables = {
-      TABLE_NAME    = aws_dynamodb_table.subscribers.name
-      ALLOWED_LISTS = var.allowed_lists
-      FROM_EMAIL    = var.from_email
-      API_BASE_URL  = aws_apigatewayv2_api.newsletter.api_endpoint
+      TABLE_NAME      = aws_dynamodb_table.subscribers.name
+      ALLOWED_LISTS   = var.allowed_lists
+      FROM_EMAIL      = var.from_email
+      API_BASE_URL    = aws_apigatewayv2_api.newsletter.api_endpoint
       ALLOWED_ORIGINS = var.allowed_origins
     }
   }

@@ -20,3 +20,5 @@ provider "aws" {
   region  = var.region
   profile = "civic"
 }
+
+data "aws_caller_identity" "current" {}
